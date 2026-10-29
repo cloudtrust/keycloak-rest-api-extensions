@@ -44,11 +44,13 @@ public class EmailSender {
         EventBuilder eventBuilder = new EventBuilder(realm, session, session.getContext().getConnection());
         eventBuilder.event(EventType.CUSTOM_REQUIRED_ACTION)
                 .detail("userId", user.getId())
-                .detail("receiverAddress", receiverAddress)
-                .detail("themeRealmName", emailModel.getTheming().getThemeRealmName())
-                .detail("locale", emailModel.getTheming().getLocale())
-                .detail("subjectKey", emailModel.getTheming().getSubjectKey())
-                .detail("template", emailModel.getTheming().getTemplate());
+                .detail("receiverAddress", receiverAddress);
+        if (emailModel.getTheming() != null) {
+            eventBuilder.detail("themeRealmName", emailModel.getTheming().getThemeRealmName())
+                    .detail("locale", emailModel.getTheming().getLocale())
+                    .detail("subjectKey", emailModel.getTheming().getSubjectKey())
+                    .detail("template", emailModel.getTheming().getTemplate());
+        }
 
         try {
             new FreeMarkerEmailAttachmentsSenderProvider(session)
