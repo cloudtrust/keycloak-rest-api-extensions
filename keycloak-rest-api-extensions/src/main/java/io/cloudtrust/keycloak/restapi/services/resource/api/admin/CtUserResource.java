@@ -12,7 +12,6 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
-import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriBuilder;
@@ -190,7 +189,7 @@ public class CtUserResource {
         if (redirectUri != null) {
             redirect = RedirectUtils.verifyRedirectUri(this.kcSession, redirectUri, client);
             if (redirect == null) {
-                throw new WebApplicationException(ErrorResponse.error("Invalid redirect uri.", Response.Status.BAD_REQUEST));
+                throw ErrorResponse.error("Invalid redirect uri.", Response.Status.BAD_REQUEST);
             }
         }
 
@@ -212,13 +211,13 @@ public class CtUserResource {
 
     private void validateUser(UserModel user) {
         if (!user.isEnabled()) {
-            throw new WebApplicationException(ErrorResponse.error("User is disabled", Response.Status.BAD_REQUEST));
+            throw ErrorResponse.error("User is disabled", Response.Status.BAD_REQUEST);
         }
     }
 
     private void validateRedirectUriAndClient(String redirectUri, String clientId) {
         if (redirectUri != null && clientId == null) {
-            throw new WebApplicationException(ErrorResponse.error("Client id missing", Response.Status.BAD_REQUEST));
+            throw ErrorResponse.error("Client id missing", Response.Status.BAD_REQUEST);
         }
     }
 
@@ -227,11 +226,11 @@ public class CtUserResource {
         ClientModel client = realm.getClientByClientId(clientId);
         if (client == null) {
             logger.debugf("Client %s doesn't exist", clientId);
-            throw new WebApplicationException(ErrorResponse.error("Client doesn't exist", Response.Status.BAD_REQUEST));
+            throw ErrorResponse.error("Client doesn't exist", Response.Status.BAD_REQUEST);
         }
         if (!client.isEnabled()) {
             logger.debugf("Client %s is not enabled", clientId);
-            throw new WebApplicationException(ErrorResponse.error("Client is not enabled", Response.Status.BAD_REQUEST));
+            throw ErrorResponse.error("Client is not enabled", Response.Status.BAD_REQUEST);
         }
         return client;
     }

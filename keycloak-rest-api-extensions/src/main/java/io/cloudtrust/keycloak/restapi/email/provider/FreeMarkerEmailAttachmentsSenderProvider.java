@@ -35,6 +35,7 @@ import org.keycloak.vault.VaultStringSecret;
 import javax.net.ssl.SSLSocketFactory;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.text.Bidi;
 import java.text.MessageFormat;
 import java.util.Date;
 import java.util.List;
@@ -43,7 +44,8 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Inspired by FreeMarkerEmailTemplateProvider and DefaultEmailSenderProvider
+ * Inspired by FreeMarkerEmailTemplateProvider and DefaultEmailSenderProvider (synced with Keycloak 26.8.2: STARTTLS required, write timeout;
+ * not taken: realm-configurable timeouts, "Allow UTF-8" and address validation/IDN conversion)
  *
  * @author fpe
  */
@@ -100,6 +102,10 @@ public class FreeMarkerEmailAttachmentsSenderProvider {
             Theme theme = getTheme();
             attributes.put("locale", locale);
             Properties rb = theme.getMessages(locale);
+            // Same as Keycloak (FreeMarkerEmailTemplateProvider): the email layouts of the base theme need the text direction
+            String languageTag = locale.getLanguage();
+            String language = rb.getProperty("locale_" + languageTag, languageTag);
+            attributes.put("ltr", new Bidi(language, Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT).isLeftToRight());
             attributes.put("msg", new MessageFormatterMethod(locale, rb));
             attributes.put("properties", theme.getProperties());
             String subject = new MessageFormat(rb.getProperty(theming.getSubjectKey(), theming.getSubjectKey()), locale).format(theming.getSubjectParametersAsArray());
@@ -273,6 +279,8 @@ public class FreeMarkerEmailAttachmentsSenderProvider {
 
         if (starttls) {
             props.setProperty("mail.smtp.starttls.enable", "true");
+            // As Keycloak's DefaultEmailSenderProvider since 26.8.2: fail instead of falling back to plaintext
+            props.setProperty("mail.smtp.starttls.required", "true");
         }
 
         if (ssl || starttls) {
@@ -281,6 +289,7 @@ public class FreeMarkerEmailAttachmentsSenderProvider {
 
         props.setProperty("mail.smtp.timeout", "10000");
         props.setProperty("mail.smtp.connectiontimeout", "10000");
+        props.setProperty("mail.smtp.writetimeout", "10000");
 
         return props;
     }
